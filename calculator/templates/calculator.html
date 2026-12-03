@@ -1,3 +1,5 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="{{ ui.language }}">
 <head>
@@ -12,242 +14,288 @@
 
         body {
             margin: 0;
+            padding: 15px;
+            min-height: 100vh;
             font-family: Arial, sans-serif;
-            background: #eef5f9;
-            color: #1f2937;
+            background: #f1f5f2;
+            color: #183b2b;
         }
 
-        .app {
-            max-width: 1000px;
+        .container {
+            max-width: 650px;
             margin: auto;
-            padding: 20px;
         }
 
         .header {
-            position: relative;
-            background: linear-gradient(135deg, #0f3d5e, #1976a8);
-            color: white;
-            padding: 28px 60px;
-            border-radius: 20px;
             text-align: center;
-            margin-bottom: 20px;
-            box-shadow: 0 6px 18px rgba(15, 61, 94, 0.20);
+            padding: 18px 10px;
         }
 
-        .header h1 {
-            margin: 0;
-            font-size: 30px;
+        .header h2 {
+            margin: 8px 0;
+            color: #176b3a;
         }
 
         .header p {
-            margin: 8px 0 0;
-            font-size: 15px;
+            margin: 5px 0;
+            color: #64756a;
+        }
+
+        .menu-area {
+            position: relative;
+            display: flex;
+            justify-content: flex-end;
         }
 
         .menu-button {
-            position: absolute;
-            right: 16px;
-            top: 16px;
-            border: none;
-            background: rgba(255,255,255,0.17);
+            background: #176b3a;
             color: white;
-            font-size: 27px;
-            width: 45px;
-            height: 45px;
-            border-radius: 10px;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 22px;
             cursor: pointer;
         }
 
-        .menu-dropdown {
+        .menu-content {
             display: none;
             position: absolute;
-            right: 16px;
-            top: 68px;
-            width: 220px;
+            right: 0;
+            top: 45px;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            overflow: hidden;
+            min-width: 190px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px #0002;
             z-index: 10;
-            text-align: left;
+            overflow: hidden;
         }
 
-        .menu-dropdown.show {
+        .menu-content a {
             display: block;
-        }
-
-        .menu-dropdown a {
-            display: block;
-            padding: 15px;
-            color: #0f3d5e;
+            padding: 13px;
+            color: #183b2b;
             text-decoration: none;
-            font-weight: bold;
-            border-bottom: 1px solid #e5edf2;
+            border-bottom: 1px solid #eee;
         }
 
-        .menu-dropdown a:hover {
-            background: #eef5f9;
+        .menu-content a:hover {
+            background: #e8f5ec;
         }
 
-        .measurement-card {
-            background: white;
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 25px;
-            border: 1px solid #d7e7ef;
-            box-shadow: 0 5px 18px rgba(15, 61, 94, 0.10);
-        }
-
-        .measurement-card h2 {
-            margin-top: 0;
-            margin-bottom: 22px;
-            text-align: center;
-            color: #0f3d5e;
-        }
-
-        .inputs {
-            display: flex;
-            gap: 18px;
-        }
-
-        .input-box {
-            flex: 1;
-        }
-
-        .input-box label {
+        .menu-content.show {
             display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px #0000000d;
+            margin-top: 12px;
+        }
+
+        .card h3 {
+            text-align: center;
+            margin-top: 0;
+            color: #176b3a;
+        }
+
+        /* Window layout */
+
+        .window-area {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            margin: 30px auto;
+            padding: 120px 75px;
+        }
+
+        .window-frame {
+            width: 100%;
+            height: 210px;
+            border: 8px solid #176b3a;
+            background: #e9f6ef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #176b3a;
             font-weight: bold;
-            color: #31566b;
-            margin-bottom: 8px;
+            font-size: 17px;
+            text-align: center;
         }
 
-        .input-box input {
+        .side {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 115px;
+            z-index: 2;
+        }
+
+        .side label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #176b3a;
+            line-height: 1.4;
+        }
+
+        .side input {
             width: 100%;
-            padding: 15px;
-            border: 1px solid #b9d3df;
-            border-radius: 10px;
-            font-size: 19px;
+            padding: 9px 7px;
+            border: 1px solid #b7c9bd;
+            border-radius: 7px;
+            font-size: 15px;
             outline: none;
-            background: #f8fcfe;
+            text-align: center;
+            background: white;
         }
 
-        .input-box input:focus {
-            border-color: #1976a8;
+        .side input:focus {
+            border: 2px solid #176b3a;
         }
 
-        .calculate-btn,
-        .new-btn {
+        .side-result {
+            font-size: 12px;
+            font-weight: bold;
+            color: #176b3a;
+            min-height: 38px;
+            line-height: 1.5;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .side-result div {
+            margin-bottom: 2px;
+        }
+
+        .side-result .result-label {
+            font-weight: normal;
+        }
+
+        .side-result .result-value {
+            font-weight: bold;
+        }
+
+        .top-side {
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .bottom-side {
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+        
+        .left-side {
+            left: -45px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .right-side {
+            right: -45px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Save button */
+
+        .save-button {
+            display: block;
             width: 100%;
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 18px;
+            border: none;
+            border-radius: 9px;
+            padding: 14px;
+            background: #176b3a;
+            color: white;
+            font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            display: block;
-            text-align: center;
-            text-decoration: none;
-        }
-
-        .calculate-btn {
-            border: none;
-            background: #1976a8;
-            color: white;
-        }
-
-        .calculate-btn:hover {
-            background: #0f5f8f;
-        }
-
-        .results-title {
-            text-align: center;
-            color: #0f3d5e;
-            margin: 25px 0 15px;
-        }
-
-        .results {
-            display: flex;
-            gap: 18px;
-        }
-
-        .result-card {
-            flex: 1;
-            background: white;
-            border-radius: 18px;
-            padding: 22px;
-            text-align: center;
-            border: 1px solid #d7e7ef;
-            box-shadow: 0 5px 18px rgba(15, 61, 94, 0.10);
-        }
-
-        .result-card h3 {
-            margin-top: 0;
-            font-size: 19px;
-            color: #31566b;
-        }
-
-        .result-value {
-            font-size: 30px;
-            font-weight: bold;
-            color: #0f5f8f;
-            margin-top: 20px;
-        }
-
-        .glass-result {
             margin-top: 15px;
-            text-align: left;
-            line-height: 2;
-            font-size: 17px;
-            background: #f1f9fd;
-            padding: 12px;
-            border-radius: 10px;
         }
 
-        .glass-result span {
+        .save-button:hover {
+            background: #10552d;
+        }
+
+        .message {
+            text-align: center;
+            padding: 10px;
+            color: #176b3a;
             font-weight: bold;
-            color: #0f5f8f;
-        }
-
-        .new-btn {
-            border: 2px solid #1976a8;
-            background: white;
-            color: #1976a8;
-        }
-
-        .new-btn:hover {
-            background: #eef8fc;
         }
 
         .error {
-            color: #dc2626;
-            background: #fef2f2;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: center;
+            color: #c62828;
         }
 
-        @media (max-width: 700px) {
-            .app {
-                padding: 12px;
+        /* Mobile responsive */
+
+        @media (max-width: 430px) {
+            body {
+                padding: 10px;
             }
 
-            .header {
-                padding: 25px 50px;
+            .card {
+                padding: 15px;
             }
 
-            .header h1 {
-                font-size: 24px;
+            .window-area {
+                padding: 170px 75px 120px;
             }
 
-            .inputs,
-            .results {
-                flex-direction: column;
-                gap: 12px;
+            .window-frame {
+                height: 185px;
+                border-width: 6px;
+                font-size: 14px;
             }
 
-            .result-value {
-                font-size: 27px;
+            .side {
+                width: 95px;
+            }
+
+            .side input {
+                font-size: 13px;
+                padding: 8px 4px;
+            }
+
+            .side label {
+                font-size: 11px;
+            }
+
+            .side-result {
+                font-size: 11px;
+            }
+
+            .left-side {
+                left: -42px;
+            }
+
+            .right-side {
+                right: -42px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .window-area {
+                padding: 170px 55px 120px;
+            }
+
+            .side {
+                width: 88px;
+            }
+
+            .left-side {
+                left: -38px;
+            }
+
+            .right-side {
+                right: -38px;
             }
         }
     </style>
@@ -255,132 +303,279 @@
 
 <body>
 
-<div class="app">
+<div class="container">
 
-    <div class="header">
+    <!-- Menu -->
+    <div class="menu-area">
+        <button class="menu-button" onclick="toggleMenu()">☰</button>
 
-        <button class="menu-button"
-                type="button"
-                onclick="toggleMenu()"
-                aria-label="Open menu">
-            ☰
-        </button>
-
-        <div class="menu-dropdown" id="menuDropdown">
-
+        <div class="menu-content" id="menuContent">
             <a href="{% url 'calculation_history' %}">
-                📋 {{ ui.history }}
+                {{ ui.history }}
             </a>
 
             <a href="{% url 'language_selection' %}">
-                🌐 {{ ui.change_language }}
+                {{ ui.change_language }}
             </a>
-
         </div>
-
-        <h1>🪟 {{ ui.app_name }}</h1>
-        <p>{{ ui.subtitle }}</p>
-
     </div>
 
-    <div class="measurement-card">
+    <!-- Header -->
+    <div class="header">
+        <h2>{{ ui.app_name }}</h2>
+        <p>{{ ui.subtitle }}</p>
+    </div>
 
-        <h2>{{ ui.measurement }}</h2>
+    <!-- Calculator -->
+    <div class="card">
 
-        <form method="POST">
+        <h3>{{ ui.measurement }}</h3>
+
+        {% if error %}
+            <div class="message error">{{ error }}</div>
+        {% endif %}
+
+        {% if saved_message %}
+            <div class="message">{{ saved_message }}</div>
+        {% endif %}
+
+        <form method="POST" id="saveForm">
+
             {% csrf_token %}
 
-            <div class="inputs">
+            <input type="hidden" name="action"
+                   value="save_calculation">
 
-                <div class="input-box">
-                    <label>{{ ui.width }}</label>
+            <div class="window-area">
 
-                    <input type="text"
-                           name="width"
-                           value="{{ width }}"
-                           placeholder="{{ ui.enter_width }}"
-                           required>
+                <!-- Top Bearing Patti -->
+                <div class="side top-side">
+
+                    <label>
+                        {{ ui.top }} - {{ ui.bearing }}
+                    </label>
+
+                    <input
+                        type="text"
+                        name="top_size"
+                        placeholder="{{ ui.enter_size }}"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="calculateSide(this, 'top')"
+                        required
+                    >
+
+                    <div class="side-result" id="topResult"></div>
+
                 </div>
 
-                <div class="input-box">
-                    <label>{{ ui.height }}</label>
+                <!-- Left Handle Interlock -->
+                <div class="side left-side">
 
-                    <input type="text"
-                           name="height"
-                           value="{{ height }}"
-                           placeholder="{{ ui.enter_height }}"
-                           required>
+                    <label>
+                        {{ ui.left }} - {{ ui.handle }}
+                    </label>
+
+                    <input
+                        type="text"
+                        name="left_size"
+                        placeholder="{{ ui.enter_size }}"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="calculateSide(this, 'left')"
+                        required
+                    >
+
+                    <div class="side-result" id="leftResult"></div>
+
+                </div>
+
+                <!-- Window -->
+                <div class="window-frame">
+                    Window
+                </div>
+
+                <!-- Right Handle Interlock -->
+                <div class="side right-side">
+
+                    <label>
+                        {{ ui.right }} - {{ ui.handle }}
+                    </label>
+
+                    <input
+                        type="text"
+                        name="right_size"
+                        placeholder="{{ ui.enter_size }}"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="calculateSide(this, 'right')"
+                        required
+                    >
+
+                    <div class="side-result" id="rightResult"></div>
+
+                </div>
+
+                <!-- Bottom Bearing Patti -->
+                <div class="side bottom-side">
+
+                    <label>
+                        {{ ui.bottom }} - {{ ui.bearing }}
+                    </label>
+
+                    <input
+                        type="text"
+                        name="bottom_size"
+                        placeholder="{{ ui.enter_size }}"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="calculateSide(this, 'bottom')"
+                        required
+                    >
+
+                    <div class="side-result" id="bottomResult"></div>
+
                 </div>
 
             </div>
 
-            <button class="calculate-btn" type="submit">
-                {{ ui.calculate }}
+            <button type="submit" class="save-button">
+                {{ ui.save }}
             </button>
 
         </form>
 
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
-
     </div>
-
-    {% if bearing_result %}
-
-        <h2 class="results-title">{{ ui.result }}</h2>
-
-        <div class="results">
-
-            <div class="result-card">
-                <h3>📏 {{ ui.bearing }}</h3>
-                <div class="result-value">{{ bearing_result }}</div>
-            </div>
-
-            <div class="result-card">
-                <h3>🔧 {{ ui.handle }}</h3>
-                <div class="result-value">{{ handle_result }}</div>
-            </div>
-
-            <div class="result-card">
-                <h3>🪟 {{ ui.glass }}</h3>
-
-                <div class="glass-result">
-                    <div>
-                        {{ ui.glass_bearing }}:
-                        <span>{{ glass_bearing_result }}</span>
-                    </div>
-
-                    <div>
-                        {{ ui.glass_handle }}:
-                        <span>{{ glass_handle_result }}</span>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <a href="{% url 'calculator' %}" class="new-btn">
-            + {{ ui.new_calculation }}
-        </a>
-
-    {% endif %}
 
 </div>
 
 <script>
+
+    // Menu
     function toggleMenu() {
-        document.getElementById("menuDropdown").classList.toggle("show");
+        document.getElementById("menuContent")
+            .classList.toggle("show");
     }
 
     document.addEventListener("click", function(event) {
-        const menu = document.getElementById("menuDropdown");
+
+        const menu = document.getElementById("menuContent");
         const button = document.querySelector(".menu-button");
 
-        if (!menu.contains(event.target) && !button.contains(event.target)) {
+        if (
+            !menu.contains(event.target) &&
+            !button.contains(event.target)
+        ) {
             menu.classList.remove("show");
         }
+
     });
+
+
+    // Independent calculation for each side
+    let calculationTimers = {};
+
+    function calculateSide(input, side) {
+
+        const value = input.value.trim();
+
+        const resultBox = document.getElementById(
+            side + "Result"
+        );
+
+        clearTimeout(calculationTimers[side]);
+
+        if (!value) {
+            resultBox.innerHTML = "";
+            return;
+        }
+
+        calculationTimers[side] = setTimeout(async function() {
+
+            const formData = new FormData();
+
+            formData.append("action", "calculate_side");
+            formData.append("side", side);
+            formData.append("value", value);
+
+            formData.append(
+                "csrfmiddlewaretoken",
+                document.querySelector(
+                    'input[name="csrfmiddlewaretoken"]'
+                ).value
+            );
+
+            try {
+
+                const response = await fetch(
+                    window.location.href,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    resultBox.innerHTML =
+                        '<span style="color:#c62828;">' +
+                        (data.error || "") +
+                        '</span>';
+
+                    return;
+                }
+
+                // Ignore old response if input changed
+                if (input.value.trim() !== value) {
+                    return;
+                }
+
+                // Correct labels for each side
+                const isBearing =
+                    side === "top" || side === "bottom";
+
+                const mainLabel = isBearing
+                    ? "{{ ui.bearing }}"
+                    : "{{ ui.handle }}";
+
+                const glassLabel = isBearing
+                    ? "{{ ui.glass_bearing }}"
+                    : "{{ ui.glass_handle }}";
+
+                // Display both results with names
+                resultBox.innerHTML =
+
+                    '<div>' +
+                        '<span class="result-label">' +
+                            mainLabel + ': ' +
+                        '</span>' +
+                        '<span class="result-value">' +
+                            data.result +
+                        '</span>' +
+                    '</div>' +
+
+                    '<div>' +
+                        '<span class="result-label">' +
+                            glassLabel + ': ' +
+                        '</span>' +
+                        '<span class="result-value">' +
+                            data.glass_result +
+                        '</span>' +
+                    '</div>';
+
+            } catch (error) {
+
+                resultBox.innerHTML =
+                    '<span style="color:#c62828;">Error</span>';
+
+            }
+
+        }, 250);
+
+    }
+
 </script>
 
 </body>

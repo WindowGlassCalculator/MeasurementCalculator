@@ -1,13 +1,9 @@
 
 from django.shortcuts import render, redirect
-from .models import CalculationHistory
+from django.http import JsonResponse
 from django.db.models import Q
-from datetime import datetime
+from .models import CalculationHistory
 
-
-# =====================================================
-# DORI CALCULATION
-# =====================================================
 
 def decimal_to_dori(value):
     value = float(value)
@@ -23,10 +19,6 @@ def decimal_to_dori(value):
 
     return f"{inch}.{int(dori)}"
 
-
-# =====================================================
-# DORI FORMAT -> HALF DORI UNITS
-# =====================================================
 
 def dori_to_units(value):
     value = str(value).strip()
@@ -50,13 +42,8 @@ def dori_to_units(value):
     return units
 
 
-# =====================================================
-# HALF DORI UNITS -> DORI FORMAT
-# =====================================================
-
 def units_to_dori(units):
     units = int(units)
-
     inch = units // 16
     remaining = units % 16
     dori = remaining // 2
@@ -67,10 +54,6 @@ def units_to_dori(units):
 
     return f"{inch}.{dori}"
 
-
-# =====================================================
-# BEARING PATTI
-# =====================================================
 
 def bearing_patti(value):
     value = str(value).strip()
@@ -88,10 +71,8 @@ def bearing_patti(value):
         raise ValueError("Dori must be between 0 and 8")
 
     inch = inch - 6
-
     total_dori = (inch * 8) + dori
     result_dori = total_dori / 2
-
     result_inch = int(result_dori // 8)
     remaining_dori = result_dori % 8
 
@@ -101,10 +82,6 @@ def bearing_patti(value):
     whole_dori = int(remaining_dori)
     return f"{result_inch}.{whole_dori}½"
 
-
-# =====================================================
-# HANDLE INTERLOCK
-# =====================================================
 
 def handle_interlock(value):
     value = str(value).strip()
@@ -127,13 +104,8 @@ def handle_interlock(value):
     return f"{inch}.{dori}"
 
 
-# =====================================================
-# GLASS - BEARING PATTI
-# =====================================================
-
 def glass_bearing(value):
     bearing = bearing_patti(value)
-
     half = "½" in bearing
     bearing = bearing.replace("½", "")
 
@@ -152,13 +124,8 @@ def glass_bearing(value):
         units += 1
 
     units += 8
-
     return units_to_dori(units)
 
-
-# =====================================================
-# GLASS - HANDLE INTERLOCK
-# =====================================================
 
 def glass_handle(value):
     handle = handle_interlock(value)
@@ -172,19 +139,11 @@ def glass_handle(value):
         dori = 0
 
     inch = inch - 3
-
     return f"{inch}.{dori}"
 
 
-# =====================================================
-# LANGUAGE TEXT
-# =====================================================
-
 def get_ui(request):
-
-    language = request.session.get("language", "en")
-
-    if language == "mr":
+    if request.session.get("language") == "mr":
         return {
             "language": "mr",
             "app_name": "विंडो ग्लास कॅल्क्युलेटर",
@@ -208,10 +167,18 @@ def get_ui(request):
             "date": "दिनांक",
             "time": "वेळ",
             "no_history": "अजून कोणताही इतिहास उपलब्ध नाही.",
-            "search_placeholder": "रुंदी, उंची किंवा तारीख शोधा...",
+            "search_placeholder": "मोजमाप किंवा तारीख शोधा...",
             "search_button": "शोधा",
             "back": "कॅल्क्युलेटरवर परत जा",
             "error": "कृपया योग्य मोजमाप टाका.",
+            "top": "वरची बाजू",
+            "bottom": "खालची बाजू",
+            "left": "डावी बाजू",
+            "right": "उजवी बाजू",
+            "enter_size": "मोजमाप टाका",
+            "save": "गणना सेव्ह करा",
+            "saved": "गणना सेव्ह झाली!",
+            "fill_all": "कृपया चारही बाजूंचे मोजमाप टाका.",
         }
 
     return {
@@ -237,134 +204,149 @@ def get_ui(request):
         "date": "Date",
         "time": "Time",
         "no_history": "No calculation history available.",
-        "search_placeholder": "Search width, height or date...",
+        "search_placeholder": "Search measurement or date...",
         "search_button": "Search",
         "back": "Back to Calculator",
         "error": "Please enter valid measurement.",
+        "top": "Top Side",
+        "bottom": "Bottom Side",
+        "left": "Left Side",
+        "right": "Right Side",
+        "enter_size": "Enter Size",
+        "save": "Save Calculation",
+        "saved": "Calculation saved!",
+        "fill_all": "Please enter measurements for all four sides.",
     }
 
-
-# =====================================================
-# LANGUAGE SELECTION
-# =====================================================
 
 def language_selection(request):
     return render(request, "language.html")
 
 
 def set_language(request):
-
     if request.method == "POST":
-
-        language = request.POST.get("language")
+        language = request.POST.get("language", "en")
 
         if language in ["mr", "en"]:
             request.session["language"] = language
 
-        return redirect("calculator")
+    return redirect("calculator")
 
-    return redirect("language_selection")
-
-
-# =====================================================
-# MAIN CALCULATOR
-# =====================================================
 
 def calculator(request):
-
     if not request.session.get("language"):
         return redirect("language_selection")
 
-    width = ""
-    height = ""
+    ui = get_ui(request)
 
-    bearing_result = None
-    handle_result = None
-    glass_bearing_result = None
-    glass_handle_result = None
+    # एका बाजूचा निकाल लगेच मिळवण्यासाठी AJAX request
+    if request.method == "POST" and request.POST.get("action") == "calculate_side":
+        side = request.POST.get("side", "")
+        value = request.POST.get("value", "").strip()
 
-    error = None
+        if not value:
+            return JsonResponse({"error": ui["error"]}, status=400)
 
-    if request.method == "POST":
+        try:
+            if side in ["top", "bottom"]:
+                result = bearing_patti(value)
+                glass_result = glass_bearing(value)
+            elif side in ["left", "right"]:
+                result = handle_interlock(value)
+                glass_result = glass_handle(value)
+            else:
+                return JsonResponse({"error": ui["error"]}, status=400)
 
-        width = request.POST.get("width", "").strip()
-        height = request.POST.get("height", "").strip()
+            return JsonResponse({
+                "result": result,
+                "glass_result": glass_result,
+            })
 
-        if width and height:
+        except (ValueError, TypeError, ZeroDivisionError):
+            return JsonResponse({"error": ui["error"]}, status=400)
 
-            try:
-                bearing_result = bearing_patti(width)
-                handle_result = handle_interlock(height)
-                glass_bearing_result = glass_bearing(width)
-                glass_handle_result = glass_handle(height)
+    # चारही बाजूंची गणना History मध्ये सेव्ह करणे
+    if request.method == "POST" and request.POST.get("action") == "save_calculation":
+        top_size = request.POST.get("top_size", "").strip()
+        bottom_size = request.POST.get("bottom_size", "").strip()
+        left_size = request.POST.get("left_size", "").strip()
+        right_size = request.POST.get("right_size", "").strip()
 
-                CalculationHistory.objects.create(
-                    width=width,
-                    height=height,
-                    bearing_patti=bearing_result,
-                    handle_interlock=handle_result,
-                    glass_bearing_patti=glass_bearing_result,
-                    glass_handle_interlock=glass_handle_result
-                )
+        if not all([top_size, bottom_size, left_size, right_size]):
+            return render(request, "calculator.html", {
+                "ui": ui,
+                "error": ui["fill_all"],
+            })
 
-            except (ValueError, TypeError):
-                error = get_ui(request)["error"]
+        try:
+            top_result = bearing_patti(top_size)
+            bottom_result = bearing_patti(bottom_size)
+            left_result = handle_interlock(left_size)
+            right_result = handle_interlock(right_size)
 
-    return render(
-        request,
-        "calculator.html",
-        {
-            "width": width,
-            "height": height,
-            "bearing_result": bearing_result,
-            "handle_result": handle_result,
-            "glass_bearing_result": glass_bearing_result,
-            "glass_handle_result": glass_handle_result,
-            "error": error,
-            "ui": get_ui(request),
-        }
-    )
+            top_glass = glass_bearing(top_size)
+            left_glass = glass_handle(left_size)
 
+            CalculationHistory.objects.create(
+                width=top_size,
+                height=left_size,
+                bearing_patti=top_result,
+                handle_interlock=left_result,
+                glass_bearing_patti=top_glass,
+                glass_handle_interlock=left_glass,
+                top_size=top_size,
+                bottom_size=bottom_size,
+                left_size=left_size,
+                right_size=right_size,
+                top_result=top_result,
+                bottom_result=bottom_result,
+                left_result=left_result,
+                right_result=right_result,
+            )
 
-# =====================================================
-# CALCULATION HISTORY
-# =====================================================
+            return render(request, "calculator.html", {
+                "ui": ui,
+                "saved_message": ui["saved"],
+            })
+
+        except (ValueError, TypeError, ZeroDivisionError):
+            return render(request, "calculator.html", {
+                "ui": ui,
+                "error": ui["error"],
+            })
+
+    return render(request, "calculator.html", {"ui": ui})
+
 
 def calculation_history(request):
-
     if not request.session.get("language"):
         return redirect("language_selection")
 
+    ui = get_ui(request)
     history = CalculationHistory.objects.all()
     search_query = request.GET.get("q", "").strip()
 
     if search_query:
-
         history = history.filter(
-            Q(width__icontains=search_query) |
-            Q(height__icontains=search_query) |
-            Q(bearing_patti__icontains=search_query) |
-            Q(handle_interlock__icontains=search_query) |
-            Q(glass_bearing_patti__icontains=search_query) |
-            Q(glass_handle_interlock__icontains=search_query)
+            Q(width__icontains=search_query)
+            | Q(height__icontains=search_query)
+            | Q(bearing_patti__icontains=search_query)
+            | Q(handle_interlock__icontains=search_query)
+            | Q(glass_bearing_patti__icontains=search_query)
+            | Q(glass_handle_interlock__icontains=search_query)
+            | Q(top_size__icontains=search_query)
+            | Q(bottom_size__icontains=search_query)
+            | Q(left_size__icontains=search_query)
+            | Q(right_size__icontains=search_query)
+            | Q(top_result__icontains=search_query)
+            | Q(bottom_result__icontains=search_query)
+            | Q(left_result__icontains=search_query)
+            | Q(right_result__icontains=search_query)
+            | Q(created_at__date__icontains=search_query)
         )
-
-        try:
-            search_date = datetime.strptime(search_query, "%d-%m-%Y").date()
-            history = CalculationHistory.objects.filter(
-                created_at__date=search_date
-            )
-        except ValueError:
-            try:
-                search_date = datetime.strptime(search_query, "%Y-%m-%d").date()
-                history = CalculationHistory.objects.filter(
-                    created_at__date=search_date
-                )
-            except ValueError:
-                pass
 
     return render(request, "history.html", {
         "history": history,
-        "ui": get_ui(request),
+        "ui": ui,
         "search_query": search_query,
     })
