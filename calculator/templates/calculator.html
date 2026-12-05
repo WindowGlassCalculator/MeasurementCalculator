@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="{{ ui.language }}">
@@ -110,19 +109,92 @@
             padding: 120px 75px;
         }
 
+        /* Sliding Window Frame */
+
         .window-frame {
             width: 100%;
             height: 210px;
-            border: 8px solid #176b3a;
-            background: #e9f6ef;
+            position: relative;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #176b3a;
-            font-weight: bold;
-            font-size: 17px;
-            text-align: center;
+            padding: 10px;
+            border: 8px solid #176b3a;
+            background: #dcefe9;
+            box-shadow: inset 0 0 5px #0003;
         }
+
+        /* Glass Panels */
+
+        .window-panel {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            border: 5px solid #245477;
+            background: linear-gradient(
+                135deg,
+                #d9f4ff 0%,
+                #9ddcf3 45%,
+                #e8f8ff 48%,
+                #a8dff5 70%,
+                #d8f4ff 100%
+            );
+            overflow: hidden;
+        }
+
+        .window-panel:first-child {
+            margin-right: 3px;
+        }
+
+        .window-panel:last-child {
+            margin-left: 3px;
+        }
+
+        /* Glass Reflection */
+
+        .window-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 15%;
+            width: 18%;
+            height: 100%;
+            background: #ffffff80;
+            transform: skew(-35deg);
+        }
+
+        .window-panel::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 15%;
+            width: 8%;
+            height: 100%;
+            background: #ffffff70;
+            transform: skew(-35deg);
+        }
+
+        /* Middle Frame */
+
+        .window-divider {
+            width: 9px;
+            background: #173e60;
+            border: 1px solid #102d48;
+            z-index: 2;
+        }
+
+        /* Window Handle */
+
+        .window-handle {
+            position: absolute;
+            right: 8px;
+            top: 45%;
+            width: 5px;
+            height: 30px;
+            background: #263e52;
+            border-radius: 4px;
+            z-index: 3;
+        }
+
+        /* Measurement Sides */
 
         .side {
             position: absolute;
@@ -177,6 +249,8 @@
             font-weight: bold;
         }
 
+        /* Top Side */
+
         .top-side {
             top: 30px;
             left: 50%;
@@ -184,18 +258,24 @@
             text-align: center;
         }
 
+        /* Bottom Side */
+
         .bottom-side {
             bottom: -20px;
             left: 50%;
             transform: translateX(-50%);
             text-align: center;
         }
-        
+
+        /* Left Side */
+
         .left-side {
             left: -45px;
             top: 50%;
             transform: translateY(-50%);
         }
+
+        /* Right Side */
 
         .right-side {
             right: -45px;
@@ -203,7 +283,7 @@
             transform: translateY(-50%);
         }
 
-        /* Save button */
+        /* Save Button */
 
         .save-button {
             display: block;
@@ -234,9 +314,10 @@
             color: #c62828;
         }
 
-        /* Mobile responsive */
+        /* Mobile Responsive */
 
         @media (max-width: 430px) {
+
             body {
                 padding: 10px;
             }
@@ -246,17 +327,21 @@
             }
 
             .window-area {
-                padding: 170px 75px 120px;
+                padding: 170px 55px 120px;
             }
 
             .window-frame {
                 height: 185px;
                 border-width: 6px;
-                font-size: 14px;
+                padding: 7px;
+            }
+
+            .window-panel {
+                border-width: 4px;
             }
 
             .side {
-                width: 95px;
+                width: 88px;
             }
 
             .side input {
@@ -273,24 +358,6 @@
             }
 
             .left-side {
-                left: -42px;
-            }
-
-            .right-side {
-                right: -42px;
-            }
-        }
-
-        @media (max-width: 430px) {
-            .window-area {
-                padding: 170px 55px 120px;
-            }
-
-            .side {
-                width: 88px;
-            }
-
-            .left-side {
                 left: -38px;
             }
 
@@ -298,6 +365,7 @@
                 right: -38px;
             }
         }
+
     </style>
 </head>
 
@@ -306,10 +374,13 @@
 <div class="container">
 
     <!-- Menu -->
+
     <div class="menu-area">
+
         <button class="menu-button" onclick="toggleMenu()">☰</button>
 
         <div class="menu-content" id="menuContent">
+
             <a href="{% url 'calculation_history' %}">
                 {{ ui.history }}
             </a>
@@ -317,16 +388,23 @@
             <a href="{% url 'language_selection' %}">
                 {{ ui.change_language }}
             </a>
+
         </div>
+
     </div>
 
     <!-- Header -->
+
     <div class="header">
+
         <h2>{{ ui.app_name }}</h2>
+
         <p>{{ ui.subtitle }}</p>
+
     </div>
 
     <!-- Calculator -->
+
     <div class="card">
 
         <h3>{{ ui.measurement }}</h3>
@@ -349,6 +427,7 @@
             <div class="window-area">
 
                 <!-- Top Bearing Patti -->
+
                 <div class="side top-side">
 
                     <label>
@@ -370,6 +449,7 @@
                 </div>
 
                 <!-- Left Handle Interlock -->
+
                 <div class="side left-side">
 
                     <label>
@@ -390,12 +470,28 @@
 
                 </div>
 
-                <!-- Window -->
+                <!-- Sliding Window -->
+
                 <div class="window-frame">
-                    Window
+
+                    <div class="window-panel">
+
+                        <div class="window-handle"></div>
+
+                    </div>
+
+                    <div class="window-divider"></div>
+
+                    <div class="window-panel">
+
+                        <div class="window-handle"></div>
+
+                    </div>
+
                 </div>
 
                 <!-- Right Handle Interlock -->
+
                 <div class="side right-side">
 
                     <label>
@@ -417,6 +513,7 @@
                 </div>
 
                 <!-- Bottom Bearing Patti -->
+
                 <div class="side bottom-side">
 
                     <label>
@@ -439,6 +536,8 @@
 
             </div>
 
+            <!-- Save Calculation -->
+
             <button type="submit" class="save-button">
                 {{ ui.save }}
             </button>
@@ -452,27 +551,34 @@
 <script>
 
     // Menu
+
     function toggleMenu() {
+
         document.getElementById("menuContent")
             .classList.toggle("show");
+
     }
 
     document.addEventListener("click", function(event) {
 
         const menu = document.getElementById("menuContent");
+
         const button = document.querySelector(".menu-button");
 
         if (
             !menu.contains(event.target) &&
             !button.contains(event.target)
         ) {
+
             menu.classList.remove("show");
+
         }
 
     });
 
 
-    // Independent calculation for each side
+    // Independent Calculation For Each Side
+
     let calculationTimers = {};
 
     function calculateSide(input, side) {
@@ -486,8 +592,11 @@
         clearTimeout(calculationTimers[side]);
 
         if (!value) {
+
             resultBox.innerHTML = "";
+
             return;
+
         }
 
         calculationTimers[side] = setTimeout(async function() {
@@ -495,7 +604,9 @@
             const formData = new FormData();
 
             formData.append("action", "calculate_side");
+
             formData.append("side", side);
+
             formData.append("value", value);
 
             formData.append(
@@ -525,14 +636,19 @@
                         '</span>';
 
                     return;
+
                 }
 
                 // Ignore old response if input changed
+
                 if (input.value.trim() !== value) {
+
                     return;
+
                 }
 
-                // Correct labels for each side
+                // Result Labels
+
                 const isBearing =
                     side === "top" || side === "bottom";
 
@@ -544,7 +660,8 @@
                     ? "{{ ui.glass_bearing }}"
                     : "{{ ui.glass_handle }}";
 
-                // Display both results with names
+                // Display Both Results
+
                 resultBox.innerHTML =
 
                     '<div>' +
