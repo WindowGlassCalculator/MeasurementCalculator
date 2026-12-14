@@ -112,14 +112,15 @@
         /* Sliding Window Frame */
 
         .window-frame {
-            width: 100%;
-            height: 210px;
+            width: 65%;
+            height: 120px;
             position: relative;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
             padding: 10px;
             border: 8px solid #176b3a;
             background: #dcefe9;
-            box-shadow: inset 0 0 5px #0003;
         }
 
         /* Glass Panels */
@@ -252,7 +253,7 @@
         /* Top Side */
 
         .top-side {
-            top: 30px;
+            top:40px;
             left: 50%;
             transform: translateX(-50%);
             text-align: center;
@@ -261,7 +262,7 @@
         /* Bottom Side */
 
         .bottom-side {
-            bottom: -20px;
+            bottom: 0px;
             left: 50%;
             transform: translateX(-50%);
             text-align: center;
@@ -270,16 +271,16 @@
         /* Left Side */
 
         .left-side {
-            left: -45px;
-            top: 50%;
+            left: 0px;
+            top: 55%;
             transform: translateY(-50%);
         }
 
         /* Right Side */
 
         .right-side {
-            right: -45px;
-            top: 50%;
+            right: 0px;
+            top: 55%;
             transform: translateY(-50%);
         }
 
@@ -296,7 +297,7 @@
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 15px;
+            margin-top: 5px;
         }
 
         .save-button:hover {
